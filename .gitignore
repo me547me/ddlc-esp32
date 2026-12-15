@@ -1,0 +1,8 @@
+.pio/
+*.bin
+sd_card_pack/
+data/ddlc/
+tools/tr_cache.json
+tools/__pycache__/
+__pycache__/
+SHA256SUMS.txt

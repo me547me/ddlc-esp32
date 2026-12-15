@@ -1,0 +1,334 @@
+#pragma once
+
+#include <Arduino.h>
+#include <TFT_eSPI.h>
+
+// Compact 5x8 bitmap font covering ASCII 0x20..0x7E + Turkish UTF-8 characters.
+// Bit 0 is the top row, bit 7 is the bottom row (descenders use bit 7).
+namespace FontTR {
+
+static const uint8_t PROGMEM ASCII_5X8[95][5] = {
+    {0x00, 0x00, 0x00, 0x00, 0x00}, // ' '
+    {0x00, 0x00, 0x5F, 0x00, 0x00}, // '!'
+    {0x00, 0x07, 0x00, 0x07, 0x00}, // '"'
+    {0x14, 0x7F, 0x14, 0x7F, 0x14}, // '#'
+    {0x24, 0x2A, 0x7F, 0x2A, 0x12}, // '$'
+    {0x23, 0x13, 0x08, 0x64, 0x62}, // '%'
+    {0x36, 0x49, 0x55, 0x22, 0x50}, // '&'
+    {0x00, 0x05, 0x03, 0x00, 0x00}, // '\''
+    {0x00, 0x1C, 0x22, 0x41, 0x00}, // '('
+    {0x00, 0x41, 0x22, 0x1C, 0x00}, // ')'
+    {0x14, 0x08, 0x3E, 0x08, 0x14}, // '*'
+    {0x08, 0x08, 0x3E, 0x08, 0x08}, // '+'
+    {0x00, 0xA0, 0x60, 0x00, 0x00}, // ','
+    {0x08, 0x08, 0x08, 0x08, 0x08}, // '-'
+    {0x00, 0x60, 0x60, 0x00, 0x00}, // '.'
+    {0x20, 0x10, 0x08, 0x04, 0x02}, // '/'
+    {0x3E, 0x51, 0x49, 0x45, 0x3E}, // '0'
+    {0x00, 0x42, 0x7F, 0x40, 0x00}, // '1'
+    {0x42, 0x61, 0x51, 0x49, 0x46}, // '2'
+    {0x21, 0x41, 0x45, 0x4B, 0x31}, // '3'
+    {0x18, 0x14, 0x12, 0x7F, 0x10}, // '4'
+    {0x27, 0x45, 0x45, 0x45, 0x39}, // '5'
+    {0x3C, 0x4A, 0x49, 0x49, 0x30}, // '6'
+    {0x01, 0x71, 0x09, 0x05, 0x03}, // '7'
+    {0x36, 0x49, 0x49, 0x49, 0x36}, // '8'
+    {0x06, 0x49, 0x49, 0x29, 0x1E}, // '9'
+    {0x00, 0x36, 0x36, 0x00, 0x00}, // ':'
+    {0x00, 0xB6, 0x76, 0x00, 0x00}, // ';'
+    {0x08, 0x14, 0x22, 0x41, 0x00}, // '<'
+    {0x14, 0x14, 0x14, 0x14, 0x14}, // '='
+    {0x00, 0x41, 0x22, 0x14, 0x08}, // '>'
+    {0x02, 0x01, 0x51, 0x09, 0x06}, // '?'
+    {0x32, 0x49, 0x79, 0x41, 0x3E}, // '@'
+    {0x7E, 0x11, 0x11, 0x11, 0x7E}, // 'A'
+    {0x7F, 0x49, 0x49, 0x49, 0x36}, // 'B'
+    {0x3E, 0x41, 0x41, 0x41, 0x22}, // 'C'
+    {0x7F, 0x41, 0x41, 0x22, 0x1C}, // 'D'
+    {0x7F, 0x49, 0x49, 0x49, 0x41}, // 'E'
+    {0x7F, 0x09, 0x09, 0x09, 0x01}, // 'F'
+    {0x3E, 0x41, 0x49, 0x49, 0x7A}, // 'G'
+    {0x7F, 0x08, 0x08, 0x08, 0x7F}, // 'H'
+    {0x00, 0x41, 0x7F, 0x41, 0x00}, // 'I'
+    {0x20, 0x40, 0x41, 0x3F, 0x01}, // 'J'
+    {0x7F, 0x08, 0x14, 0x22, 0x41}, // 'K'
+    {0x7F, 0x40, 0x40, 0x40, 0x40}, // 'L'
+    {0x7F, 0x02, 0x0C, 0x02, 0x7F}, // 'M'
+    {0x7F, 0x04, 0x08, 0x10, 0x7F}, // 'N'
+    {0x3E, 0x41, 0x41, 0x41, 0x3E}, // 'O'
+    {0x7F, 0x09, 0x09, 0x09, 0x06}, // 'P'
+    {0x3E, 0x41, 0x51, 0x21, 0x5E}, // 'Q'
+    {0x7F, 0x09, 0x19, 0x29, 0x46}, // 'R'
+    {0x46, 0x49, 0x49, 0x49, 0x31}, // 'S'
+    {0x01, 0x01, 0x7F, 0x01, 0x01}, // 'T'
+    {0x3F, 0x40, 0x40, 0x40, 0x3F}, // 'U'
+    {0x1F, 0x20, 0x40, 0x20, 0x1F}, // 'V'
+    {0x3F, 0x40, 0x38, 0x40, 0x3F}, // 'W'
+    {0x63, 0x14, 0x08, 0x14, 0x63}, // 'X'
+    {0x07, 0x08, 0x70, 0x08, 0x07}, // 'Y'
+    {0x61, 0x51, 0x49, 0x45, 0x43}, // 'Z'
+    {0x00, 0x7F, 0x41, 0x41, 0x00}, // '['
+    {0x02, 0x04, 0x08, 0x10, 0x20}, // '\'
+    {0x00, 0x41, 0x41, 0x7F, 0x00}, // ']'
+    {0x04, 0x02, 0x01, 0x02, 0x04}, // '^'
+    {0x40, 0x40, 0x40, 0x40, 0x40}, // '_'
+    {0x00, 0x01, 0x02, 0x04, 0x00}, // '`'
+    {0x20, 0x54, 0x54, 0x54, 0x78}, // 'a'
+    {0x7F, 0x48, 0x44, 0x44, 0x38}, // 'b'
+    {0x38, 0x44, 0x44, 0x44, 0x20}, // 'c'
+    {0x38, 0x44, 0x44, 0x48, 0x7F}, // 'd'
+    {0x38, 0x54, 0x54, 0x54, 0x18}, // 'e'
+    {0x08, 0x7E, 0x09, 0x01, 0x02}, // 'f'
+    {0x18, 0xA4, 0xA4, 0xA4, 0x7C}, // 'g'
+    {0x7F, 0x08, 0x04, 0x04, 0x78}, // 'h'
+    {0x00, 0x44, 0x7D, 0x40, 0x00}, // 'i'
+    {0x40, 0x80, 0x84, 0x7D, 0x00}, // 'j'
+    {0x7F, 0x10, 0x28, 0x44, 0x00}, // 'k'
+    {0x00, 0x41, 0x7F, 0x40, 0x00}, // 'l'
+    {0x7C, 0x04, 0x18, 0x04, 0x78}, // 'm'
+    {0x7C, 0x08, 0x04, 0x04, 0x78}, // 'n'
+    {0x38, 0x44, 0x44, 0x44, 0x38}, // 'o'
+    {0xFC, 0x24, 0x24, 0x24, 0x18}, // 'p'
+    {0x18, 0x24, 0x24, 0x18, 0xFC}, // 'q'
+    {0x7C, 0x08, 0x04, 0x04, 0x08}, // 'r'
+    {0x48, 0x54, 0x54, 0x54, 0x20}, // 's'
+    {0x04, 0x3F, 0x44, 0x40, 0x20}, // 't'
+    {0x3C, 0x40, 0x40, 0x20, 0x7C}, // 'u'
+    {0x1C, 0x20, 0x40, 0x20, 0x1C}, // 'v'
+    {0x3C, 0x40, 0x30, 0x40, 0x3C}, // 'w'
+    {0x44, 0x28, 0x10, 0x28, 0x44}, // 'x'
+    {0x1C, 0xA0, 0xA0, 0xA0, 0x7C}, // 'y'
+    {0x44, 0x64, 0x54, 0x4C, 0x44}, // 'z'
+    {0x00, 0x08, 0x36, 0x41, 0x00}, // '{'
+    {0x00, 0x00, 0x7F, 0x00, 0x00}, // '|'
+    {0x00, 0x41, 0x36, 0x08, 0x00}, // '}'
+    {0x10, 0x08, 0x08, 0x10, 0x08}, // '~'
+};
+
+// Extra Turkish & punctuation glyphs (Unicode codepoint mapped)
+enum ExtraGlyph {
+    G_CC = 0, // Ç U+00C7
+    G_cc,     // ç U+00E7
+    G_GG,     // Ğ U+011E
+    G_gg,     // ğ U+011F
+    G_II_DOT, // İ U+0130
+    G_ii_ND,  // ı U+0131
+    G_OO,     // Ö U+00D6
+    G_oo,     // ö U+00F6
+    G_SS,     // Ş U+015E
+    G_ss,     // ş U+015F
+    G_UU,     // Ü U+00DC
+    G_uu,     // ü U+00FC
+    G_EMDASH, // — U+2014
+    G_ELLIP,  // … U+2026
+    G_HEART,  // ♥ U+2665
+};
+
+static const uint8_t PROGMEM EXTRA_5X8[15][5] = {
+    {0x3C, 0x42, 0xC2, 0x42, 0x24}, // Ç (dot at bottom row 7 col 2)
+    {0x38, 0x44, 0xC4, 0x44, 0x20}, // ç
+    {0x3C, 0x43, 0x4A, 0x4B, 0x78}, // Ğ (breve on top row 0..1, G below)
+    {0x18, 0xA5, 0xA6, 0xA5, 0x78}, // ğ (breve + descender g)
+    {0x00, 0x44, 0x7D, 0x44, 0x00}, // İ (uppercase I with top dot)
+    {0x00, 0x44, 0x7C, 0x40, 0x00}, // ı (dotless lowercase i)
+    {0x3C, 0x43, 0x42, 0x43, 0x3C}, // Ö
+    {0x38, 0x45, 0x44, 0x45, 0x38}, // ö
+    {0x24, 0x4A, 0xCA, 0x4A, 0x30}, // Ş
+    {0x24, 0x54, 0xD4, 0x54, 0x20}, // ş
+    {0x3C, 0x41, 0x40, 0x41, 0x3C}, // Ü
+    {0x3C, 0x41, 0x40, 0x21, 0x7C}, // ü
+    {0x08, 0x08, 0x08, 0x08, 0x08}, // —
+    {0x40, 0x00, 0x40, 0x00, 0x40}, // …
+    {0x0C, 0x1E, 0x3C, 0x1E, 0x0C}, // ♥
+};
+
+// Decodes next UTF-8 codepoint and advances byte pointer
+static inline uint32_t nextCodepoint(const char *&p) {
+    uint8_t c = static_cast<uint8_t>(*p);
+    if (!c) return 0;
+    if (c < 0x80) {
+        p++;
+        return c;
+    }
+    if ((c & 0xE0) == 0xC0 && p[1]) {
+        uint32_t cp = ((c & 0x1F) << 6) | (static_cast<uint8_t>(p[1]) & 0x3F);
+        p += 2;
+        return cp;
+    }
+    if ((c & 0xF0) == 0xE0 && p[1] && p[2]) {
+        uint32_t cp = ((c & 0x0F) << 12) | ((static_cast<uint8_t>(p[1]) & 0x3F) << 6) |
+                      (static_cast<uint8_t>(p[2]) & 0x3F);
+        p += 3;
+        return cp;
+    }
+    if ((c & 0xF8) == 0xF0 && p[1] && p[2] && p[3]) {
+        uint32_t cp = ((c & 0x07) << 18) | ((static_cast<uint8_t>(p[1]) & 0x3F) << 12) |
+                      ((static_cast<uint8_t>(p[2]) & 0x3F) << 6) | (static_cast<uint8_t>(p[3]) & 0x3F);
+        p += 4;
+        return cp;
+    }
+    p++;
+    return '?';
+}
+
+static inline const uint8_t *glyphFor(uint32_t cp) {
+    if (cp >= 0x20 && cp <= 0x7E) return ASCII_5X8[cp - 0x20];
+    switch (cp) {
+        case 0x00C7: return EXTRA_5X8[G_CC];
+        case 0x00E7: return EXTRA_5X8[G_cc];
+        case 0x011E: return EXTRA_5X8[G_GG];
+        case 0x011F: return EXTRA_5X8[G_gg];
+        case 0x0130: return EXTRA_5X8[G_II_DOT];
+        case 0x0131: return EXTRA_5X8[G_ii_ND];
+        case 0x00D6: return EXTRA_5X8[G_OO];
+        case 0x00F6: return EXTRA_5X8[G_oo];
+        case 0x015E: return EXTRA_5X8[G_SS];
+        case 0x015F: return EXTRA_5X8[G_ss];
+        case 0x00DC: return EXTRA_5X8[G_UU];
+        case 0x00FC: return EXTRA_5X8[G_uu];
+        case 0x2013:
+        case 0x2014: return EXTRA_5X8[G_EMDASH];
+        case 0x2026: return EXTRA_5X8[G_ELLIP];
+        case 0x2665: return EXTRA_5X8[G_HEART];
+        case 0x2018:
+        case 0x2019: return ASCII_5X8['\'' - 0x20];
+        case 0x201C:
+        case 0x201D: return ASCII_5X8['"' - 0x20];
+        default: return ASCII_5X8['?' - 0x20];
+    }
+}
+
+static inline int drawChar(TFT_eSPI &spr, int x, int y, uint32_t cp, uint16_t color, uint8_t scale = 1) {
+    const uint8_t *g = glyphFor(cp);
+    for (int col = 0; col < 5; col++) {
+        uint8_t bits = pgm_read_byte(&g[col]);
+        if (!bits) continue;
+        for (int row = 0; row < 8; row++) {
+            if (bits & (1 << row)) {
+                if (scale == 1) spr.drawPixel(x + col, y + row, color);
+                else spr.fillRect(x + col * scale, y + row * scale, scale, scale, color);
+            }
+        }
+    }
+    return 6 * scale;
+}
+
+static inline int measureText(const char *str, uint8_t scale = 1) {
+    if (!str) return 0;
+    int chars = 0;
+    const char *p = str;
+    while (*p) {
+        uint32_t cp = nextCodepoint(p);
+        if (cp == '\n') break;
+        chars++;
+    }
+    return chars * 6 * scale;
+}
+
+static inline int countChars(const char *str) {
+    if (!str) return 0;
+    int chars = 0;
+    const char *p = str;
+    while (*p) {
+        nextCodepoint(p);
+        chars++;
+    }
+    return chars;
+}
+
+// Extracts first `maxChars` UTF-8 characters into a String (used for typewriter effect)
+static inline String utf8Prefix(const String &s, int maxChars) {
+    if (maxChars <= 0) return "";
+    const char *start = s.c_str();
+    const char *p = start;
+    int n = 0;
+    while (*p && n < maxChars) {
+        nextCodepoint(p);
+        n++;
+    }
+    return s.substring(0, (int)(p - start));
+}
+
+static inline void drawText(
+    TFT_eSPI &spr, const char *str, int x, int y, uint16_t color, uint8_t scale = 1, bool shadow = false,
+    uint16_t shadowCol = TFT_BLACK
+) {
+    if (!str) return;
+    int cx = x;
+    int cy = y;
+    const char *p = str;
+    while (*p) {
+        uint32_t cp = nextCodepoint(p);
+        if (cp == '\n') {
+            cx = x;
+            cy += 10 * scale;
+            continue;
+        }
+        if (shadow) drawChar(spr, cx + 1, cy + 1, cp, shadowCol, scale);
+        cx += drawChar(spr, cx, cy, cp, color, scale);
+    }
+}
+
+static inline void drawCentered(
+    TFT_eSPI &spr, const char *str, int centerX, int y, uint16_t color, uint8_t scale = 1, bool shadow = false,
+    uint16_t shadowCol = TFT_BLACK
+) {
+    int w = measureText(str, scale);
+    drawText(spr, str, centerX - w / 2, y, color, scale, shadow, shadowCol);
+}
+
+static inline int drawWrapped(
+    TFT_eSPI &spr, const char *str, int x, int y, int maxW, int lineH, uint16_t color, uint8_t scale = 1,
+    bool shadow = false, uint16_t shadowCol = TFT_BLACK
+) {
+    if (!str) return y;
+    const int charW = 6 * scale;
+    int maxChars = max(1, maxW / charW);
+    int curY = y;
+    const char *p = str;
+
+    while (*p) {
+        // Explicit newline handling
+        if (*p == '\n') {
+            p++;
+            curY += lineH;
+            continue;
+        }
+        // Scan up to maxChars codepoints or newline
+        const char *scan = p;
+        const char *lastSpaceEnd = nullptr;
+        const char *nextAfterSpace = nullptr;
+        int count = 0;
+        while (*scan && *scan != '\n' && count < maxChars) {
+            const char *before = scan;
+            uint32_t cp = nextCodepoint(scan);
+            count++;
+            if (cp == ' ') {
+                lastSpaceEnd = before;
+                nextAfterSpace = scan;
+            }
+        }
+        const char *lineEnd = scan;
+        const char *nextStart = scan;
+        if (*scan && *scan != '\n' && lastSpaceEnd != nullptr && lastSpaceEnd > p) {
+            lineEnd = lastSpaceEnd;
+            nextStart = nextAfterSpace;
+        } else if (*scan == '\n') {
+            nextStart = scan + 1;
+        }
+
+        int cx = x;
+        const char *drawPtr = p;
+        while (drawPtr < lineEnd) {
+            uint32_t cp = nextCodepoint(drawPtr);
+            if (shadow) drawChar(spr, cx + 1, curY + 1, cp, shadowCol, scale);
+            cx += drawChar(spr, cx, curY, cp, color, scale);
+        }
+        curY += lineH;
+        p = nextStart;
+        while (*p == ' ' && nextStart != scan) p++;
+    }
+    return curY;
+}
+
+} // namespace FontTR

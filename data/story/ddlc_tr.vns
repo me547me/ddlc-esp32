@@ -1,0 +1,72 @@
+# Open-Source ESP32 Visual Novel Engine - Built-in Copyright-Free Demo
+# Copy generated ddlc/ and charecterspng/ to your FAT32 SD card for full assets!
+
+LABEL start
+SET_ACT 1
+RESTORE_CHR all
+GLITCH 0
+BG street
+MUSIC ohayou
+MOOD sayori
+SAY - | Open-source ESP32 Visual Novel Engine ready! (No copyrighted assets inside this .bin)
+SHOW sayori happy center
+SAY Guide | All backgrounds, sprites, and dialogues you see right now are generated procedurally in real time.
+SAY Guide | To load your own legal DDLC copy: run tools/build_full_ddlc_pack.py and copy ddlc/ onto a FAT32 SD card!
+SAY Guide | You can also drop any .png or .jpg into /charecterspng/ on SD to mod characters in 5 seconds.
+CHOICE demo_poem|Test Poem & Mechanics ;; demo_boss|Test Boss Key Info ;; demo_chr|Test /characters/ Act 3
+
+LABEL demo_poem
+BG club
+MUSIC club
+MOOD club
+CLEAR
+SHOW natsuki happy left
+SHOW yuri shy right
+SAY Engine | Launching built-in 10-word Poem Minigame + Chiptune Buzzer OST...
+POEM
+BG club_evening
+MUSIC tension
+SHOW sayori happy center
+SAY Engine | Poem complete! Score tracking, auto-save, and mood lighting are active.
+JUMP demo_end
+
+LABEL demo_boss
+BG corridor
+MUSIC none
+MOOD dark
+CLEAR
+SHOW monika happy center
+SAY Engine | Stealth Mode: Tap [Saat] in the top-left or press the BOOT button to switch to a silent Calculator!
+SAY Engine | Press BOOT or tap the top-left again to resume right where you left off.
+JUMP demo_end
+
+LABEL demo_chr
+SET_ACT 3
+BG space
+MUSIC monika
+MOOD space
+CLEAR
+SHOW monika happy center
+SAY Engine | Open Menu -> Dosyalar (characters/) and delete monika.chr to trigger the Act 3 ending check!
+LABEL wait_chr
+IF_CHR monika loop_chr chr_gone
+
+LABEL loop_chr
+SAY Monika | Open Menu -> Dosyalar (characters/) and delete monika.chr to test the file-trigger demo.
+FLASH pink 3
+JUMP wait_chr
+
+LABEL chr_gone
+MUSIC glitch
+GLITCH 60
+SHAKE 10 5
+FLASH red 4
+SAY Engine | monika.chr deleted! Dynamic file-trigger branch verified.
+GLITCH 0
+
+LABEL demo_end
+MUSIC reality
+BG space
+CLEAR
+SHOW monika happy center
+ENDING BYOG Engine Demo | Open-source ESP32 VN Engine verified!\nRun tools/build_full_ddlc_pack.py on your legal DDLC copy and copy ddlc/ onto SD card.\nTap screen or BOOT to reset.
