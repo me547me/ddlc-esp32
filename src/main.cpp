@@ -131,6 +131,83 @@ static void readInputs(
     }
 }
 
+static void writeSdTextIfMissing(const char *path, const char *content) {
+    if (SD.exists(path)) return;
+    File f = SD.open(path, FILE_WRITE);
+    if (!f) return;
+    f.print(content);
+    f.close();
+}
+
+static void copyLittleFsToSdIfMissing(const char *srcPath, const char *dstPath) {
+    if (SD.exists(dstPath) || !LittleFS.exists(srcPath)) return;
+    File src = LittleFS.open(srcPath, FILE_READ);
+    if (!src) return;
+    File dst = SD.open(dstPath, FILE_WRITE);
+    if (!dst) {
+        src.close();
+        return;
+    }
+    uint8_t buf[512];
+    while (src.available()) {
+        size_t n = src.read(buf, sizeof(buf));
+        if (n > 0) dst.write(buf, n);
+    }
+    dst.close();
+    src.close();
+}
+
+static void provisionSdCard() {
+    const char *modDir = SD.exists("/characterspng") ? "/characterspng" : "/charecterspng";
+    if (!SD.exists(modDir)) SD.mkdir(modDir);
+    if (!SD.exists("/ddlc")) SD.mkdir("/ddlc");
+    if (!SD.exists("/ddlc/bg")) SD.mkdir("/ddlc/bg");
+    if (!SD.exists("/ddlc/chr")) SD.mkdir("/ddlc/chr");
+    if (!SD.exists("/ddlc/story")) SD.mkdir("/ddlc/story");
+
+    String modGuide = String(modDir) + "/HOW_TO_MOD.txt";
+    writeSdTextIfMissing(
+        modGuide.c_str(),
+        "DDLC ESP32 - Custom Character Photo Mod Folder (/charecterspng/)\n"
+        "================================================================\n\n"
+        "[EN] Drop any PNG (transparency supported!) or JPG image here to\n"
+        "replace characters automatically (auto-scaled & bottom-aligned):\n"
+        "  sayori.png   (or sayori.jpg)    -> replaces all Sayori sprites\n"
+        "  natsuki.png  (or natsuki.jpg)   -> replaces all Natsuki sprites\n"
+        "  yuri.png     (or yuri.jpg)      -> replaces all Yuri sprites\n"
+        "  monika.png   (or monika.jpg)    -> replaces all Monika sprites\n\n"
+        "Optional per-expression overrides (higher priority):\n"
+        "  <name>_happy.png, <name>_shy.png, <name>_sad.png,\n"
+        "  <name>_shocked.png, <name>_creepy.png (or .jpg)\n\n"
+        "[TR] Bu klasore attigin PNG (seffaf destekli) veya JPG fotograflar\n"
+        "otomatik olarak karakterlerin yerini alir ve ekrana sigdirilir.\n"
+    );
+
+    writeSdTextIfMissing(
+        "/ddlc/README_SD.txt",
+        "DDLC ESP32 - SD Card Asset & Modding Guide\n"
+        "===========================================\n\n"
+        "Folders created automatically on boot (existing files are never overwritten):\n"
+        "  /ddlc/bg/             -> 320x240 baseline JPEGs (club.jpg, bedroom.jpg, space.jpg...)\n"
+        "  /ddlc/chr/            -> RGB565 chroma-key .spr character sprites\n"
+        "  /ddlc/story/          -> Editable .vns script file (ddlc_tr.vns)\n"
+        "  /charecterspng/       -> Drop-in custom .png / .jpg character photos\n\n"
+        "Script commands in ddlc_tr.vns:\n"
+        "  BG <name>, SHOW <char> <expr> <left|center|right>, HIDE <char>, CLEAR,\n"
+        "  SAY <speaker> | <text>, CHOICE <lbl1|txt1 ;; lbl2|txt2>, POEM,\n"
+        "  MUSIC <main|ohayou|poem|club|tension|horror|monika|reality|none>,\n"
+        "  MOOD <title|sayori|natsuki|yuri|monika|space|tension|glitch|dark>,\n"
+        "  GLITCH <0-100>, SHAKE <frames> <amp>, FLASH <red|pink|white> <frames>,\n"
+        "  LABEL <name>, JUMP <name>, DEL_CHR <char>, RESTORE_CHR <char|all>,\n"
+        "  IF_CHR <char> <existsLbl> <missingLbl>, ENDING <title> | <subtitle>\n\n"
+        "To auto-fill all official DDLC graphics & 4-Act script from your PC copy:\n"
+        "  https://github.com/me547me/ddlc-esp32 (run tools/build_full_ddlc_pack.py)\n"
+    );
+
+    copyLittleFsToSdIfMissing(STORY_PATH, "/ddlc/story/ddlc_tr.vns");
+    Serial.println("[SD] Provisioning check complete.");
+}
+
 void setup() {
     Serial.begin(115200);
     delay(200);
@@ -155,9 +232,7 @@ void setup() {
     if (SD.begin(SD_CS_PIN, s_sdSpi, 10000000)) {
         s_sdOk = true;
         Serial.println("[SD] SD card mounted.");
-        if (!SD.exists("/charecterspng") && !SD.exists("/characterspng")) {
-            SD.mkdir("/charecterspng");
-        }
+        provisionSdCard();
     }
 
     audioInit();

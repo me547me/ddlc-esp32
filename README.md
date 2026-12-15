@@ -19,6 +19,8 @@ An open-source, from-scratch visual novel engine for **ESP32-2432S028 ("Cheap Ye
 - **Full ESP32-S3-N16R8 Support (`320x240` ST7789 + PSRAM):**
   - Full-screen PSRAM framebuffer with glitch-slice, screen-shake, and flash effects.
   - Potentiometer (`GPIO 4`) + `BOOT` (`GPIO 0`) navigation, Dual 6-LED WS2812B mood lighting (`GPIO 16/17`), and 8-track chiptune DDLC OST on a passive buzzer (`GPIO 15`). See [`DDLC_S3_PINOUT.md`](DDLC_S3_PINOUT.md).
+- **Auto-SD Setup on Boot (`v1.1+`):**
+  - Insert any blank FAT32 microSD card and power on once — the firmware automatically creates `/ddlc/bg/`, `/ddlc/chr/`, `/ddlc/story/`, `/charecterspng/`, modding guides (`HOW_TO_MOD.txt`, `README_SD.txt`), and a ready-to-edit `ddlc_tr.vns` script template without overwriting any existing files!
 - **Drop-In `/charecterspng/` Custom Photo Modding:**
   - Drop any `.png` (alpha transparency supported via `PNGdec`) or `.jpg` image into `/charecterspng/` on your SD card (e.g. `sayori.png`, `monika.jpg`, `natsuki.png`, `yuri.png`, or expression-specific like `sayori_happy.png`) — automatically resized & bottom-aligned with zero conversion!
 - **Real `/characters/*.chr` File Triggers:** Delete `monika.chr` from the in-game file manager during Act 3 to trigger Act 4 & the credits song.
